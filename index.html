@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HoloTetSphere: Simulation-Ready Tetrahedral Reconstruction with Material Estimation</title>
+<meta name="description" content="HoloTetSphere reconstructs a simulation-ready tetrahedral mesh from multi-view images and estimates the material of the object on it.">
+<meta property="og:title" content="HoloTetSphere: Simulation-Ready Tetrahedral Reconstruction with Material Estimation">
+<meta property="og:image" content="assets/teaser.png">
+<style>
+  :root {
+    --text: #1f2328;
+    --muted: #59636e;
+    --line: #e5e7eb;
+    --accent: #1f6feb;
+    --button: #24292f;
+    --code-bg: #f6f8fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: var(--text);
+    background: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 0 24px 64px; }
+  header { text-align: center; padding: 56px 0 8px; }
+  h1 { font-size: 2.3rem; line-height: 1.25; margin: 0 0 20px; font-weight: 700; letter-spacing: -0.01em; }
+  h1 .name { display: block; font-size: 2.8rem; }
+  .authors { font-size: 1.1rem; margin: 0 0 6px; }
+  .authors span { white-space: nowrap; margin: 0 8px; }
+  .affiliations, .notes { color: var(--muted); font-size: 0.95rem; margin: 2px 0; }
+  .venue { margin: 14px 0 0; font-size: 1rem; }
+  .venue a { color: var(--accent); text-decoration: none; }
+  .venue a:hover { text-decoration: underline; }
+  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 22px 0 8px; }
+  .button {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 18px; border-radius: 999px;
+    background: var(--button); color: #fff; text-decoration: none; font-size: 0.95rem;
+  }
+  .button:hover { background: #3b434b; }
+  .button.disabled { background: #9aa1a8; cursor: default; }
+  section { margin-top: 48px; }
+  h2 { text-align: center; font-size: 1.6rem; margin: 0 0 18px; }
+  h3 { font-size: 1.2rem; margin: 28px 0 10px; }
+  .abstract { max-width: 880px; margin: 0 auto; text-align: justify; }
+  figure { margin: 0 0 28px; }
+  figure img { display: block; width: 100%; height: auto; }
+  figure.narrow img { max-width: 720px; margin: 0 auto; }
+  figure.medium img { max-width: 860px; margin: 0 auto; }
+  figcaption { color: var(--muted); font-size: 0.93rem; margin-top: 10px; text-align: left; }
+  figcaption b { color: var(--text); }
+  hr { border: none; border-top: 1px solid var(--line); margin: 48px 0 0; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px;
+    padding: 16px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5;
+  }
+  .bib-note { color: var(--muted); font-size: 0.93rem; }
+  footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 56px; }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    h1 { font-size: 1.6rem; }
+    h1 .name { font-size: 2rem; }
+    .abstract { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1><span class="name">HoloTetSphere</span>Simulation-Ready Tetrahedral Reconstruction with Material Estimation</h1>
+  <p class="authors">
+    <span>Yaqiao Dai<sup>1*</sup></span>
+    <span>Renjiao Yi<sup>1*</sup></span>
+    <span>Zhirui Gao<sup>1</sup></span>
+    <span>Yihan Cao<sup>1</sup></span>
+    <span>Wei Chen<sup>1</sup></span>
+    <span>Kai Xu<sup>2</sup></span>
+    <span>Chenyang Zhu<sup>1†</sup></span>
+  </p>
+  <p class="affiliations"><sup>1</sup>National University of Defense Technology &nbsp;&nbsp; <sup>2</sup>Institute of AI for Industries, Chinese Academy of Sciences</p>
+  <p class="notes">* Equal contribution &nbsp;&nbsp; † Corresponding author</p>
+  <p class="venue">Extended version of <a href="https://arxiv.org/abs/2607.08398">HoloTetSphere (ECCV 2026, Spotlight)</a></p>
+  <div class="buttons">
+    <span class="button disabled">Paper (coming soon)</span>
+    <a class="button" href="https://arxiv.org/abs/2607.08398">ECCV version (arXiv)</a>
+    <span class="button disabled">Code (coming soon)</span>
+  </div>
+</header>
+
+<section>
+  <figure>
+    <img src="assets/teaser.png" alt="Reconstruction, material estimation on synthetic data, and material estimation on a real object">
+    <figcaption>HoloTetSphere reconstructs a simulation-ready tetrahedral mesh of an object from multi-view images, with Gaussians coupled to its elements. On this mesh, we estimate the material by matching simulated deformations to observed ones: a uniform Young's modulus and Poisson's ratio from a fall, and a spatially varying stiffness from presses with known forces. We apply the same pipeline to a real 3D-printed object whose stiffness varies by design.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Abstract</h2>
+  <p class="abstract">Simulating a real object requires a volumetric representation of its shape for the simulator and the material that governs how it deforms. For the finite element method (FEM), this representation is a tetrahedral mesh, which standard pipelines obtain by extracting a surface from images and tetrahedralizing it, a step that often fails or fragments the result. The material of a real object is rarely known and hard to measure, so it is usually set to a generic value. We address both from images. Lagrangian methods such as TetSphere Splatting optimize volumetric primitives directly, but their homeomorphic constraint prevents topology-adaptive optimization, so they produce disjoint tetrahedra rather than a single connected mesh. We propose a topology-adaptive framework that reconstructs a holistic tetrahedral mesh through end-to-end topological and geometric optimization. We couple Gaussian spheres to the tetrahedral elements and derive their opacities from a continuous field on the mesh vertices, which enables differentiable and spatially coherent element pruning. Jointly minimizing a mesh smoothing energy and the multi-view Gaussian rendering error then drives alternating geometric refinement while preserving the adapted topology. Based on this reconstruction, we estimate the material from images: the reconstructed mesh itself serves as the FEM simulation mesh, and the Gaussians bound to its elements render the simulated deformation for comparison with the observed images. In this way, we estimate the Young's modulus and Poisson's ratio of a uniform object from an observed fall, and a spatially varying stiffness from presses with known forces. Experiments show that our reconstruction is more accurate than state-of-the-art methods and yields a single connected tetrahedral mesh without a separate tetrahedralization step, and that our material estimates are on average more accurate than those of PAC-NeRF, GIC, and ProJo4D from the same camera views and improve further with our full reconstruction setting. We further design and 3D-print an object whose stiffness varies in space, and validate the method on real presses.</p>
+</section>
+
+<section>
+  <h2>Method</h2>
+  <h3>Reconstruction</h3>
+  <figure>
+    <img src="assets/method_reconstruction.png" alt="Reconstruction pipeline">
+    <figcaption>Starting from a coarse tetrahedral mesh of the object's convex hull, HoloTetSphere couples a Gaussian to every tetrahedron, removes redundant tetrahedra with a differentiable pruning step, and refines the geometry by alternating between the tetrahedra and the Gaussians.</figcaption>
+  </figure>
+  <h3>Material estimation</h3>
+  <figure>
+    <img src="assets/method_material.png" alt="Material estimation pipeline">
+    <figcaption>The reconstructed mesh is simulated with FEM, its Gaussians follow the deformed elements, and the rendering is compared with the observed video. Top: a uniform material (Young's modulus <i>E</i>, Poisson's ratio <i>ν</i>) from a fall. Bottom: a spatially varying stiffness from presses with known forces.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Reconstruction Results</h2>
+  <figure class="medium">
+    <img src="assets/recon_surfaces.png" alt="Comparison of reconstructed surfaces">
+    <figcaption>Reconstructed surfaces (with close-ups) and their normal maps, compared with NeuS2, 2DGS, DMesh and TetSphere.</figcaption>
+  </figure>
+  <figure>
+    <img src="assets/recon_interior.png" alt="Interior of the tetrahedral meshes">
+    <figcaption>Whole objects and their interior tetrahedra. Colors mark separate mesh components: ours is a single connected mesh, while TetSphere's spheres overlap.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Physical Simulation</h2>
+  <figure>
+    <img src="assets/simulation.png" alt="Physical simulation of the reconstructed meshes">
+    <figcaption>Our meshes can be simulated directly and deform as one object. TetSphere's reconstructions break into pieces, shown in different colors.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Material Estimation</h2>
+  <h3>Uniform material from a fall</h3>
+  <figure class="medium">
+    <img src="assets/material_fall.png" alt="Uniform material estimation compared with PAC-NeRF, GIC and ProJo4D">
+    <figcaption>Elephant and Pharaoh, from the first observed frame to the maximum squash, simulated with the estimated material and compared with PAC-NeRF, GIC and ProJo4D. Ours*: our mesh reconstructed from the same 5–7 views as the other methods.</figcaption>
+  </figure>
+  <h3>Spatially varying stiffness from presses</h3>
+  <figure>
+    <img src="assets/material_field.png" alt="Recovered stiffness fields on ten objects">
+    <figcaption>Stiffness fields recovered on ten objects. From top to bottom: the object, the ground-truth field of log<sub>10</sub><i>E</i>, the recovered field, and their absolute difference, averaged along the viewing direction.</figcaption>
+  </figure>
+  <figure class="narrow">
+    <img src="assets/material_press.png" alt="A press with the ground-truth and the recovered stiffness">
+    <figcaption>A press on House with the ground-truth stiffness (top) and the recovered stiffness (bottom), at forces rising to <i>F</i> and falling again. Colors show the displacement.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Real-World Validation</h2>
+  <figure>
+    <img src="assets/realworld.png" alt="Validation on a 3D-printed sofa">
+    <figcaption>A 3D-printed sofa whose stiffness varies by design. (a) The sofa and the press equipment. (b) The designed geometry and our reconstruction from a phone video. (c) The printed density inside the sofa and the recovered stiffness against it. (d) A press not used in the fit: our prediction and the video.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>BibTeX</h2>
+  <p class="bib-note">This work extends our ECCV 2026 paper:</p>
+<pre>@article{dai2026holotetsphere,
+  title   = {HoloTetSphere: Unified TetSphere Mesh Reconstruction for Physical Simulations},
+  author  = {Dai, YaQiao and Yi, Renjiao and Gao, Zhirui and Chen, Wei and Xu, Kai and Zhu, Chenyang},
+  journal = {arXiv preprint arXiv:2607.08398},
+  year    = {2026}
+}</pre>
+</section>
+
+</main>
+</body>
+</html>
