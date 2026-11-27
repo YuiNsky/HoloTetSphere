@@ -1,0 +1,11 @@
+expr_name: BALANCING_CACTUS
+image_root: test_data/${expr_name}   # transforms_train.json, img_rgba_<k>.png, normals/img_rgba_<k>.png, points3d.ply
+output_path: results/${expr_name}
+tetwild_exec: TetWild                # path of the TetWild binary (github.com/gmh14/TetWild)
+
+final_edge_length: 0.007             # isotropic remesh of the hull before TetWild (~1.5M initial tetrahedra)
+tet_lr: 0.0002                       # AdamUniform, cosine-annealed to 1e-4 in each 5000-iteration tet block
+smooth_barrier:
+  smooth_eng_coeff: 2.0e-4
+  barrier_coeff: 2.0e-4
+  increase_order_iter: 1000

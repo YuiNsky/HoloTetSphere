@@ -1,0 +1,12 @@
+Copyright (c) 2026 the authors of HoloTetSphere.
+
+This software is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License
+(CC BY-NC 4.0). You may use, share and adapt it for non-commercial purposes only, provided that you give
+appropriate credit. The full license text is available at https://creativecommons.org/licenses/by-nc/4.0/legalcode.
+
+The code in submodules/diff-surfel-rasterization and submodules/simple-knn is subject to the Gaussian-Splatting
+License of Inria and MPII (see submodules/diff-surfel-rasterization/LICENSE.md), which also permits non-commercial
+use only.
+
+The images in test_data/BALANCING_CACTUS are rendered from a model of Google Scanned Objects
+(c) 2020 Google LLC, licensed under CC BY 4.0.
