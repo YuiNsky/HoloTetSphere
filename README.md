@@ -2,12 +2,16 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-2607.08398-b31b1b.svg)](https://arxiv.org/abs/2607.08398)
 ![ECCV 2026 Spotlight](https://img.shields.io/badge/ECCV%202026-Spotlight-blue.svg)
+[![Project page](https://img.shields.io/badge/Project-Page-2ea44f.svg)](https://yuinsky.github.io/HoloTetSphere/)
 
 ![teaser](assets/teaser.png)
 
 HoloTetSphere reconstructs a single connected, watertight tetrahedral mesh from multi-view images, with 2D Gaussians bound
 to its tetrahedra. Instead of many separate spheres (TetSphere), it starts from one tetrahedralised convex hull and carves
 the topology during optimisation, so the result can be used directly in physical simulation.
+
+The [project page](https://yuinsky.github.io/HoloTetSphere/) shows simulation videos and our extended version, which
+also estimates the material of the object from images.
 
 ## Method
 
