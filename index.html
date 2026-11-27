@@ -46,11 +46,19 @@
   section { margin-top: 48px; }
   h2 { text-align: center; font-size: 1.6rem; margin: 0 0 18px; }
   h3 { font-size: 1.2rem; margin: 28px 0 10px; }
-  .abstract { max-width: 880px; margin: 0 auto; text-align: justify; }
   figure { margin: 0 0 28px; }
-  figure img { display: block; width: 100%; height: auto; }
-  figure.narrow img { max-width: 720px; margin: 0 auto; }
-  figure.medium img { max-width: 860px; margin: 0 auto; }
+  figure img, figure video { display: block; width: 100%; height: auto; margin: 0 auto; }
+  figure video + video { margin-top: 14px; }
+  figure.narrow img, figure.narrow video { max-width: 720px; }
+  figure.medium img { max-width: 860px; }
+  .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 14px; }
+  .tabs button {
+    font: inherit; font-size: 0.9rem; color: var(--text); background: #fff; cursor: pointer;
+    border: 1px solid #d0d7de; border-radius: 999px; padding: 4px 16px;
+  }
+  .tabs button.active { background: var(--button); border-color: var(--button); color: #fff; }
+  .video-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .video-row video + video { margin-top: 0; }
   figcaption { color: var(--muted); font-size: 0.93rem; margin-top: 10px; text-align: left; }
   figcaption b { color: var(--text); }
   hr { border: none; border-top: 1px solid var(--line); margin: 48px 0 0; }
@@ -64,7 +72,7 @@
     body { font-size: 16px; }
     h1 { font-size: 1.6rem; }
     h1 .name { font-size: 2rem; }
-    .abstract { text-align: left; }
+    .video-row { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -100,11 +108,6 @@
 </section>
 
 <section>
-  <h2>Abstract</h2>
-  <p class="abstract">Simulating a real object requires a volumetric representation of its shape for the simulator and the material that governs how it deforms. For the finite element method (FEM), this representation is a tetrahedral mesh, which standard pipelines obtain by extracting a surface from images and tetrahedralizing it, a step that often fails or fragments the result. The material of a real object is rarely known and hard to measure, so it is usually set to a generic value. We address both from images. Lagrangian methods such as TetSphere Splatting optimize volumetric primitives directly, but their homeomorphic constraint prevents topology-adaptive optimization, so they produce disjoint tetrahedra rather than a single connected mesh. We propose a topology-adaptive framework that reconstructs a holistic tetrahedral mesh through end-to-end topological and geometric optimization. We couple Gaussian spheres to the tetrahedral elements and derive their opacities from a continuous field on the mesh vertices, which enables differentiable and spatially coherent element pruning. Jointly minimizing a mesh smoothing energy and the multi-view Gaussian rendering error then drives alternating geometric refinement while preserving the adapted topology. Based on this reconstruction, we estimate the material from images: the reconstructed mesh itself serves as the FEM simulation mesh, and the Gaussians bound to its elements render the simulated deformation for comparison with the observed images. In this way, we estimate the Young's modulus and Poisson's ratio of a uniform object from an observed fall, and a spatially varying stiffness from presses with known forces. Experiments show that our reconstruction is more accurate than state-of-the-art methods and yields a single connected tetrahedral mesh without a separate tetrahedralization step, and that our material estimates are on average more accurate than those of PAC-NeRF, GIC, and ProJo4D from the same camera views and improve further with our full reconstruction setting. We further design and 3D-print an object whose stiffness varies in space, and validate the method on real presses.</p>
-</section>
-
-<section>
   <h2>Method</h2>
   <h3>Reconstruction</h3>
   <figure>
@@ -136,14 +139,32 @@
     <img src="assets/simulation.png" alt="Physical simulation of the reconstructed meshes">
     <figcaption>Our meshes can be simulated directly and deform as one object. TetSphere's reconstructions break into pieces, shown in different colors.</figcaption>
   </figure>
+  <figure>
+    <video src="assets/sim_vs_tetsphere.mp4" poster="assets/sim_vs_tetsphere.jpg" autoplay muted loop playsinline></video>
+    <figcaption>Top: four pillars press the object from four sides. Bottom: the object falls down a staircase. Ours (left) stays in one piece; TetSphere (right) breaks into separate components, shown in different colors.</figcaption>
+  </figure>
+  <figure>
+    <video src="assets/sim_objects.mp4" poster="assets/sim_objects.jpg" autoplay muted loop playsinline></video>
+    <figcaption>More of our reconstructed objects colliding with walls, all simulated under the same conditions.</figcaption>
+  </figure>
+  <figure>
+    <video src="assets/sim_scenes.mp4" poster="assets/sim_scenes.jpg" autoplay muted loop playsinline></video>
+    <figcaption>Left: a real scene reconstructed from one convex hull, split into objects by clustering, and simulated. Right: several reconstructed objects interacting; the objects on the sides are soft and the one in the center is rigid.</figcaption>
+  </figure>
 </section>
 
 <section>
   <h2>Material Estimation</h2>
   <h3>Uniform material from a fall</h3>
-  <figure class="medium">
-    <img src="assets/material_fall.png" alt="Uniform material estimation compared with PAC-NeRF, GIC and ProJo4D">
-    <figcaption>Elephant and Pharaoh, from the first observed frame to the maximum squash, simulated with the estimated material and compared with PAC-NeRF, GIC and ProJo4D. Ours*: our mesh reconstructed from the same 5–7 views as the other methods.</figcaption>
+  <div class="tabs" data-target="fall-video">
+    <button class="active" data-name="elephant">Elephant</button>
+    <button data-name="torus">Torus</button>
+    <button data-name="droplet">Droplet</button>
+    <button data-name="bird">Bird</button>
+  </div>
+  <figure>
+    <video id="fall-video" class="switch" src="assets/fall_elephant.mp4" poster="assets/fall_elephant.jpg" autoplay muted loop playsinline></video>
+    <figcaption>A fall from the first observed frame to the maximum squash, 10× slower than real time. Each method simulates the fall with the material it estimated and renders it with its own representation; GT is the ground truth. Ours*: our mesh reconstructed from the same 5–7 views as the other methods.</figcaption>
   </figure>
   <h3>Spatially varying stiffness from presses</h3>
   <figure>
@@ -151,8 +172,8 @@
     <figcaption>Stiffness fields recovered on ten objects. From top to bottom: the object, the ground-truth field of log<sub>10</sub><i>E</i>, the recovered field, and their absolute difference, averaged along the viewing direction.</figcaption>
   </figure>
   <figure class="narrow">
-    <img src="assets/material_press.png" alt="A press with the ground-truth and the recovered stiffness">
-    <figcaption>A press on House with the ground-truth stiffness (top) and the recovered stiffness (bottom), at forces rising to <i>F</i> and falling again. Colors show the displacement.</figcaption>
+    <video src="assets/press_house.mp4" poster="assets/press_house.jpg" autoplay muted loop playsinline></video>
+    <figcaption>A press on House with the ground-truth stiffness (GT) and the recovered stiffness (Ours). Both are pressed with the same known force, rising to <i>F</i> and back. Colors show the displacement; the circle and arrow mark the press point.</figcaption>
   </figure>
 </section>
 
@@ -161,6 +182,20 @@
   <figure>
     <img src="assets/realworld.png" alt="Validation on a 3D-printed sofa">
     <figcaption>A 3D-printed sofa whose stiffness varies by design. (a) The sofa and the press equipment. (b) The designed geometry and our reconstruction from a phone video. (c) The printed density inside the sofa and the recovered stiffness against it. (d) A press not used in the fit: our prediction and the video.</figcaption>
+  </figure>
+  <h3>Reconstruction from a phone video</h3>
+  <figure>
+    <div class="video-row">
+      <video src="assets/real_input.mp4" poster="assets/real_input.jpg" autoplay muted loop playsinline></video>
+      <video src="assets/real_recon.mp4" poster="assets/real_recon.jpg" autoplay muted loop playsinline></video>
+    </div>
+    <figcaption>Left: the phone video of the printed sofa (3× faster). Right: the tetrahedral mesh we reconstruct from it, which is also the simulation mesh.</figcaption>
+  </figure>
+  <h3>Predicting a press that was not used in the fit</h3>
+  <figure>
+    <video src="assets/real_press_front.mp4" poster="assets/real_press_front.jpg" autoplay muted loop playsinline></video>
+    <video src="assets/real_press_back.mp4" poster="assets/real_press_back.jpg" autoplay muted loop playsinline></video>
+    <figcaption>Presses at the middle of the sofa, filmed from the front (top) and the back (bottom), in real time. The stiffness is fitted only to the presses at the other two locations (A and C in the figure above). Left: the video. Right: our prediction of this press, rendered from the same camera and following the press depth in the video.</figcaption>
   </figure>
 </section>
 
@@ -176,5 +211,19 @@
 </section>
 
 </main>
+<script>
+  document.querySelectorAll(".tabs").forEach(function (tabs) {
+    var video = document.getElementById(tabs.dataset.target);
+    tabs.querySelectorAll("button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        tabs.querySelector(".active").classList.remove("active");
+        button.classList.add("active");
+        video.poster = "assets/fall_" + button.dataset.name + ".jpg";
+        video.src = "assets/fall_" + button.dataset.name + ".mp4";
+        video.play();
+      });
+    });
+  });
+</script>
 </body>
 </html>
